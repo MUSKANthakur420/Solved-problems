@@ -1,56 +1,47 @@
 class Solution {
 public:
-    int minimumCost(string target, vector<string>& words, vector<int>& costs) {
-        const long long M1 = 1000000007, M2 = 1000000009, B = 131;
+    int minimumCost(string target, vector<string>& words, vector<int>& cost) {
         int n = target.size();
-
-        // prefix hashes of target
         vector<long long> h1(n + 1, 0), h2(n + 1, 0), p1(n + 1, 1),
             p2(n + 1, 1);
+        long long m1 = 1000000007;
+        long long m2 = 1000000009;
+        int base = 131;
         for (int i = 0; i < n; i++) {
-            int c = target[i] - 'a' + 1;
-            h1[i + 1] = (h1[i] * B + c) % M1;
-            h2[i + 1] = (h2[i] * B + c) % M2;
-            p1[i + 1] = p1[i] * B % M1;
-            p2[i + 1] = p2[i] * B % M2;
+            h1[i + 1] = (h1[i] * base + (target[i] - 'a' + 1)) % m1;
+            h2[i + 1] = (h2[i] * base + (target[i] - 'a' + 1)) % m2;
+            p1[i + 1] = (p1[i] * base) % m1;
+            p2[i + 1] = (p2[i] * base) % m2;
         }
-
-        // for each word length: hash -> cheapest cost
-        map<int, unordered_map<long long, int>> byLen;
-        for (int k = 0; k < (int)words.size(); k++) {
+        map<int, unordered_map<long long, int>> mp;
+        for (int i = 0; i < words.size(); i++) {
             long long a = 0, b = 0;
-            for (char ch : words[k]) {
-                int c = ch - 'a' + 1;
-                a = (a * B + c) % M1;
-                b = (b * B + c) % M2;
+            for (auto ch : words[i]) {
+                a = (a * base + (ch - 'a' + 1)) % m1;
+                b = (b * base + (ch - 'a' + 1)) % m2;
             }
-            auto& m = byLen[words[k].size()];
-            long long key = a << 32 | b;
-            if (!m.count(key) || m[key] > costs[k])
-                m[key] = costs[k];
+            int size = words[i].size();
+            long long key = (a << 32 | b);
+            if (!mp[size].count(key))
+                mp[size][key] = cost[i];
+            else
+                mp[size][key] = min((int)mp[size][key], (int)cost[i]);
         }
-
-        const long long INF = 1e18;
-        vector<long long> dp(n + 1, INF);
+        vector<long long> dp(n + 1, 1e18);
         dp[0] = 0;
-
         for (int i = 1; i <= n; i++) {
-            for (auto& [len, m] : byLen) {
+            for (auto& [len, m] : mp) {
                 if (len > i)
-                    break;
-                if (dp[i - len] == INF)
                     continue;
-
-                // hash of target[i-len .. i)
-                long long a = ((h1[i] - h1[i - len] * p1[len]) % M1 + M1) % M1;
-                long long b = ((h2[i] - h2[i - len] * p2[len]) % M2 + M2) % M2;
-
+                if (dp[i - len] == 1e18)
+                    continue;
+                long long a = (h1[i] - h1[i - len] * p1[len] % m1 + m1) % m1;
+                long long b = (h2[i] - h2[i - len] * p2[len] % m2 + m2) % m2;
                 auto it = m.find(a << 32 | b);
                 if (it != m.end())
-                    dp[i] = min(dp[i], dp[i - len] + it->second);
+                    dp[i] = min(dp[i - len] + it->second, dp[i]);
             }
         }
-
-        return dp[n] == INF ? -1 : dp[n];
+        return dp[n] == 1e18 ? -1 : dp[n];
     }
 };
