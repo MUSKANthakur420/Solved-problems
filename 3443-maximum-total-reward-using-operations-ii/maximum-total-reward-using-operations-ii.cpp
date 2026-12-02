@@ -1,21 +1,16 @@
 class Solution {
 public:
-    int maxTotalReward(vector<int>& rewardValues) {
-        constexpr int N = 100000;
-
-        sort(rewardValues.begin(), rewardValues.end());
-        rewardValues.erase(unique(rewardValues.begin(), rewardValues.end()),
-                           rewardValues.end());
-        bitset<N> dp;
+    int maxTotalReward(vector<int>& arr) {
+        bitset<100000> dp;
         dp[0] = 1;
-        for (int x : rewardValues) {
-            bitset<N> valid = (dp << (N - x)) >> (N - x);
-            dp |= valid << x;
+        sort(arr.begin(), arr.end());
+        for (auto it : arr) {
+            bitset<100000> valid = (dp << (100000 - it)) >> (100000 - it);
+            dp |= valid << it;
         }
-        for (int i = N - 1; i >= 0; i--) {
+        for (int i = 100000; i >= 0; i--)
             if (dp[i])
                 return i;
-        }
         return 0;
     }
 };
