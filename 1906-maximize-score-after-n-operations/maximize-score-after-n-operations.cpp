@@ -1,37 +1,31 @@
 class Solution {
 public:
-    vector<int> dp;
-    int gcd(int a, int b) {
-        while (b != 0) {
-            int rem = a % b;
-            a = b;
-            b = rem;
-        }
-        return a;
-    }
-
+    vector<vector<int>> dp;
     int solve(int mask, int k, vector<int>& nums) {
-        if (k > (nums.size() / 2))
+        if (k == 0)
             return 0;
-        int n = nums.size();
-        if (dp[mask] != -1)
-            return dp[mask];
-        for (int i = 0; i < n; i++) {
-            if (mask & (1 << i))
+        if (k < 0)
+            return -1e9;
+        if (dp[mask][k] != -1)
+            return dp[mask][k];
+        int take = -1e9;
+        for (int indx = 0; indx < nums.size(); indx++) {
+            if (mask & (1 << indx))
                 continue;
-            for (int j = i + 1; j < n; j++) {
-                if (mask & (1 << j))
+            for (int j = 0; j < nums.size(); j++) {
+                if (indx == j || (mask & (1 << j)))
                     continue;
-                int nmask = (mask | (1 << i) | (1 << j));
-                int ans = k * gcd(nums[i], nums[j]) + solve(nmask, k + 1, nums);
-                dp[mask] = max(dp[mask], ans);
+                int newmask = mask;
+                newmask |= (1 << indx);
+                newmask |= (1 << j);
+                take = max(take, k * gcd(nums[indx], nums[j]) +
+                                     solve(newmask, k - 1, nums));
             }
         }
-        return dp[mask];
+        return dp[mask][k] = take;
     }
-
     int maxScore(vector<int>& nums) {
-        dp.assign(1 << 14, -1);
-        return solve(0, 1, nums);
+        dp.assign((1 << 16) - 1, vector<int>(nums.size() / 2 + 1, -1));
+        return solve(0, nums.size() / 2, nums);
     }
 };
