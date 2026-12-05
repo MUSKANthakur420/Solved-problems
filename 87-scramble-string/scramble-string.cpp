@@ -1,29 +1,30 @@
 class Solution {
 public:
-    unordered_map<string, int> dp;
-    bool solve(string s, string t) {
-        if (s == t)
+    map<string, bool> mp;
+    bool solve(string a, string b) {
+        if (a == b) {
             return true;
-        if (s.size() != t.size())
-            return false;
-        string s2 = s;
-        string t1 = t;
-        sort(s2.begin(), s2.end());
-        sort(t1.begin(), t1.end());
-        if (s2 != t1)
-            return false;
-        string ans = s + '*' + t;
-        if (dp.count(ans))
-            return dp[ans];
-        for (int k = 1; k < s.size(); k++) {
-            bool ns = solve(s.substr(0, k), t.substr(0, k)) &&
-                      solve(s.substr(k), t.substr(k));
-            bool s1 = solve(s.substr(0, k), t.substr(s.size() - k)) &&
-                      solve(s.substr(k), t.substr(0, s.size() - k));
-            if (ns || s1)
-                return dp[ans] = true;
         }
-        return dp[ans] = false;
+        if (a.size() != b.size())
+            return false;
+        string a1 = a;
+        string b1 = b;
+        sort(a1.begin(), a1.end());
+        sort(b1.begin(), b1.end());
+        if (a1 != b1)
+            return false;
+        string key = a + '*' + b;
+        if (mp.count(key))
+            return mp[key];
+        for (int i = 1; i < a.size(); i++) {
+            bool same = solve(a.substr(0, i), b.substr(0, i)) &&
+                        solve(a.substr(i), b.substr(i));
+            bool rev = solve(a.substr(0, i), b.substr(a.size() - i)) &&
+                       solve(a.substr(i), b.substr(0, a.size() - i));
+            if (same || rev)
+                return mp[key] = true;
+        }
+        return mp[key] = false;
     }
     bool isScramble(string s1, string s2) { return solve(s1, s2); }
 };
