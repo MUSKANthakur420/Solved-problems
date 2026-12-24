@@ -1,67 +1,74 @@
-class DisjointSet {
+class disjointset {
     vector<int> parent, rank;
 
 public:
-    DisjointSet(int n) {
-        parent.resize(n);
-        rank.resize(n, 0);
-
-        for (int i = 0; i < n; i++)
+    disjointset(int n) {
+        parent.resize(n + 1);
+        rank.resize(n + 1, 0);
+        for (int i = 0; i < n; i++) {
             parent[i] = i;
+        }
     }
-
-    int findUPar(int x) {
-        if (x == parent[x])
-            return x;
-
-        return parent[x] = findUPar(parent[x]);
+    int findupar(int n) {
+        if (n == parent[n])
+            return n;
+        return parent[n] = findupar(parent[n]);
     }
-
-    void unionByRank(int u, int v) {
-        int pu = findUPar(u);
-        int pv = findUPar(v);
-
-        if (pu == pv)
+    void unionbyrank(int u, int v) {
+        int ulp_u = findupar(u);
+        int ulp_v = findupar(v);
+        if (ulp_u == ulp_v)
             return;
-
-        if (rank[pu] < rank[pv]) {
-            parent[pu] = pv;
-        } else if (rank[pu] > rank[pv]) {
-            parent[pv] = pu;
-        } else {
-            parent[pv] = pu;
-            rank[pu]++;
+        if (rank[ulp_u] < rank[ulp_v]) {
+            parent[ulp_u] = ulp_v;
+        } else if (rank[ulp_v] < rank[ulp_u]) {
+            parent[ulp_v] = ulp_u;
+        } else if (rank[ulp_u] == rank[ulp_v]) {
+            parent[ulp_v] = ulp_u;
+            rank[ulp_u]++;
         }
     }
 };
 class Solution {
 public:
-    vector<vector<string>> accountsMerge(vector<vector<string>>& arr) {
-        map<string, int> mp;
-        DisjointSet ds(arr.size());
-        for (int i = 0; i < arr.size(); i++) {
-            for (int j = 1; j < arr[i].size(); j++) {
-                if (mp.find(arr[i][j]) == mp.end())
-                    mp[arr[i][j]] = i;
-                else {
-                    ds.unionByRank(mp[arr[i][j]], i);
+    vector<vector<string>> accountsMerge(vector<vector<string>>& accounts) {
+        int n = accounts.size();
+        disjointset ds(n);
+        for (int i = 0; i < accounts.size(); i++) {
+            set<string> st(accounts[i].begin() + 1, accounts[i].end());
+            for (int j = i + 1; j < accounts.size(); j++) {
+                for (int k = 1; k < accounts[j].size(); k++) {
+                    string x = accounts[j][k];
+                    if (st.find(x) != st.end()) {
+                        ds.unionbyrank(i, j);
+                        break;
+                    }
                 }
             }
         }
-        set<string> st[arr.size()];
-        for (auto it : mp) {
-            st[ds.findUPar(it.second)].insert(it.first);
+        unordered_map<int, vector<vector<string>>> ans;
+        for (int i = 0; i < accounts.size(); i++) {
+            set<string> st;
+            st.insert(accounts[i].begin()+1, accounts[i].end());
+            vector<string> temp(st.begin(), st.end());
+            ans[ds.findupar(i)].push_back(temp);
         }
-        vector<vector<string>> ans;
-        for (int i = 0; i < arr.size(); i++) {
-            if (ds.findUPar(i) != i)
-                continue;
-            vector<string> temp;
-            temp.push_back(arr[i][0]);
-            for (auto it : st[i])
-                temp.push_back(it);
-            ans.push_back(temp);
+        vector<vector<string>> res;
+        map<int, int> vis;
+        for (auto it : ans) {
+            set<string> st;
+            vector<string> x;
+            for (auto acc : it.second) {
+                st.insert(acc.begin(), acc.end());
+            }
+            if (!st.empty()) {
+                x.push_back(accounts[it.first][0]);
+                for (auto email : st) {
+                    x.push_back(email);
+                }
+                res.push_back(x);
+            }
         }
-        return ans;
+        return res;
     }
 };
